@@ -29,3 +29,128 @@ class UserResponse(UserBase):
 
     class Config:
         from_attributes = True
+
+class UserDeviceResponse(BaseModel):
+    id: int
+    device_id: str
+    browser: str
+    operating_system: str
+    ip_address: str
+    last_login: datetime
+
+    class Config:
+        from_attributes = True
+
+class AuditLogResponse(BaseModel):
+    id: int
+    action: str
+    resource: Optional[str]
+    role: str
+    timestamp: datetime
+    ip_address: Optional[str]
+
+    class Config:
+        from_attributes = True
+
+class CaseCreate(BaseModel):
+    client_name: str
+    client_email: EmailStr
+    client_mobile: str
+    category: str
+    description: str
+    priority: str
+    assigned_investigator_id: Optional[int] = None
+
+class CaseUpdateStatus(BaseModel):
+    new_status: str
+
+class CaseNoteCreate(BaseModel):
+    content: str
+
+class CaseMessageCreate(BaseModel):
+    message: str
+    file_url: Optional[str] = None
+
+class CaseResponse(BaseModel):
+    id: int
+    case_number: str
+    client_name: str
+    client_email: str
+    client_mobile: str
+    category: str
+    description: Optional[str]
+    priority: str
+    status: str
+    assigned_investigator_id: Optional[int]
+    created_by_id: int
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class CaseNoteResponse(BaseModel):
+    id: int
+    author_id: int
+    content: str
+    timestamp: datetime
+
+    class Config:
+        from_attributes = True
+
+class CaseMessageResponse(BaseModel):
+    id: int
+    sender_id: int
+    message: str
+    file_url: Optional[str]
+    timestamp: datetime
+
+    class Config:
+        from_attributes = True
+
+class RescueLinkRequest(BaseModel):
+    case_id: int
+
+class RescueLinkResponse(BaseModel):
+    id: int
+    case_id: int
+    token: str
+    expiry_time: datetime
+    is_used: bool
+
+    class Config:
+        from_attributes = True
+
+class RescueSessionResponse(BaseModel):
+    id: int
+    case_id: int
+    status: str
+    consent_timestamp: Optional[datetime]
+    started_at: Optional[datetime]
+    expires_at: Optional[datetime]
+
+    class Config:
+        from_attributes = True
+
+class DiagnosisCreate(BaseModel):
+    session_id: int
+    risk_score: int
+    findings: str
+    possible_cause: str
+    recommended_actions: str
+
+class DiagnosisResponse(DiagnosisCreate):
+    id: int
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class RecoveryGuideResponse(BaseModel):
+    id: int
+    platform: str
+    steps: str
+    security_tips: str
+
+    class Config:
+        from_attributes = True

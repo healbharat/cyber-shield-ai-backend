@@ -182,31 +182,40 @@ async def verify_login_otp(
     device_result = await db.execute(device_query)
     device = device_result.scalars().first()
 
+    is_new_device = False
     if not device:
-        # New Device
-        new_device = UserDevice(
+        # New Device Detection
+        is_new_device = True
+        device = UserDevice(
             user_id=user.id,
             device_id=payload.device_fingerprint,
             browser=ua.browser.family,
             operating_system=ua.os.family,
             ip_address=request.client.host
         )
-        db.add(new_device)
+        db.add(device)
+        # Notify user (Simulated)
+        await NotificationService.send_email_otp(user.email, "NEW DEVICE DETECTED. IF THIS WASN'T YOU, REVOKE ACCESS IMMEDIATELY.")
     else:
         device.last_login = datetime.utcnow()
         device.ip_address = request.client.host
 
-    log = LoginLog(
+    # 8. AUDIT LOGGING (COMPLIANCE)
+    audit_log = AuditLog(
         user_id=user.id,
-        device_id=payload.device_fingerprint,
-        ip=request.client.host,
-        browser=ua.browser.family,
-        os=ua.os.family
+        action="LOGIN_SUCCESS",
+        resource=f"DEVICE: {ua.os.family}/{ua.browser.family}",
+        role=user.role,
+        ip_address=request.client.host,
+        timestamp=datetime.utcnow()
     )
-    db.add(log)
+    if is_new_device:
+        audit_log.action = "NEW_DEVICE_BONDED"
+
+    db.add(audit_log)
     await db.commit()
 
-    return {"message": "Login successful"}
+    return {"message": "Login successful", "is_new_device": is_new_device}
 
 @router.post("/refresh-token")
 async def refresh_token(request: Request, response: Response, db: AsyncSession = Depends(get_db)):

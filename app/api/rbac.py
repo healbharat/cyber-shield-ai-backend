@@ -53,6 +53,52 @@ async def get_all_users(
     users = result.scalars().all()
     return users
 
+@router.get("/health")
+async def health_check():
+    """COMPLIANCE: Service health monitoring endpoint"""
+    return {"status": "ONLINE", "timestamp": datetime.utcnow()}
+
+@router.get("/devices", response_model=List[UserDeviceResponse])
+async def get_my_devices(
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user)
+):
+    """SECURITY: View all trusted/bound devices for the current user"""
+    result = await db.execute(select(UserDevice).where(UserDevice.user_id == user.id))
+    return result.scalars().all()
+
+@router.delete("/devices/{device_id}")
+async def remove_device(
+    device_id: str,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user)
+):
+    """SECURITY: Revoke trust for a specific device"""
+    from sqlalchemy import delete
+    await db.execute(
+        delete(UserDevice).where(
+            UserDevice.user_id == user.id, 
+            UserDevice.device_id == device_id
+        )
+    )
+    await db.commit()
+    return {"status": "REVOKED", "device_id": device_id}
+
+@router.get("/activity-logs", response_model=List[AuditLogResponse])
+async def get_activity_logs(
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user)
+):
+    """COMPLIANCE: Fetch audit logs for the authenticated user"""
+    # Investigators and Admins can see more, but for now, users see their own
+    result = await db.execute(
+        select(AuditLog)
+        .where(AuditLog.user_id == user.id)
+        .order_by(AuditLog.timestamp.desc())
+        .limit(50)
+    )
+    return result.scalars().all()
+
 @router.post("/audit-log")
 async def create_audit_entry(
     action: str, 
