@@ -180,3 +180,28 @@ class RecoveryGuide(Base):
     platform = Column(String) # WhatsApp, Instagram, etc.
     steps = Column(Text)
     security_tips = Column(Text)
+
+class Course(Base):
+    __tablename__ = "courses"
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String, nullable=False)
+    description = Column(Text)
+    min_learning_duration = Column(Integer) # In hours
+    recommended_duration = Column(Integer) # In days
+    module_count = Column(Integer, default=5)
+    is_public = Column(Boolean, default=True)
+    modules_data = Column(Text) # JSON string of modules
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+class Certificate(Base):
+    __tablename__ = "certificates"
+    id = Column(Integer, primary_key=True, index=True)
+    certificate_id = Column(String, unique=True, index=True)
+    user_id = Column(String, index=True)
+    user_name = Column(String)
+    course_id = Column(Integer, ForeignKey("courses.id"))
+    course_name = Column(String)
+    issue_date = Column(DateTime, default=datetime.utcnow)
+    verification_url = Column(String)
+
+    course = relationship("Course")

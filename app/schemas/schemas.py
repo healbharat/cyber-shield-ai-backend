@@ -154,3 +154,42 @@ class RecoveryGuideResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+class CourseResponse(BaseModel):
+    id: int
+    title: str
+    description: str
+    min_learning_duration: int
+    recommended_duration: int
+    module_count: int
+
+    class Config:
+        from_attributes = True
+
+class ProgressUpdate(BaseModel):
+    user_id: str
+    course_id: int
+    module_id: str
+    time_spent: int # seconds
+    is_quiz: bool = False
+    is_lab: bool = False
+
+class ProgressResponse(BaseModel):
+    total_time_spent: int
+    completed_modules: list[str]
+    is_eligible_for_certificate: bool
+
+class CertificateCreate(BaseModel):
+    user_id: str
+    user_name: str
+    course_id: int
+
+class CertificateResponse(BaseModel):
+    certificate_id: str
+    user_name: str
+    course_name: str
+    issue_date: datetime
+    verification_url: str
+
+    class Config:
+        from_attributes = True
